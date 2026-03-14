@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>CMR — Loan Application</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:ital,wght@0,400;0,500;1,400&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --bg:#F0F4F8; --card:#FFFFFF; --card2:#F8FAFC;
+  --border:#E2E8F0; --border2:#CBD5E1;
+  --text:#0F172A; --muted:#64748B; --soft:#475569;
+  --blue:#2563EB; --blue-dim:#2563EB0D; --blue-glow:#2563EB22;
+  --teal:#0891B2; --green:#059669; --green-dim:#05966912;
+  --amber:#D97706; --red:#DC2626;
+  --r-sm:8px; --r-md:12px; --r-xl:20px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);font-family:'Instrument Sans',sans-serif;color:var(--text);min-height:100vh;}
+.page{max-width:860px;margin:0 auto;padding:48px 20px 100px;}
+.brand-bar{display:flex;justify-content:center;margin-bottom:52px;}
+.brand{font-family:'Syne',sans-serif;font-size:22px;font-weight:800;letter-spacing:-.5px;}
+.brand em{font-style:normal;color:var(--blue);}
+
+/* stepper */
+.step-rail{display:flex;margin-bottom:44px;position:relative;}
+.step-rail::before{content:'';position:absolute;top:19px;left:0;right:0;height:1px;background:var(--border2);z-index:0;}
+.rail-fill{position:absolute;top:19px;left:0;height:1px;background:var(--blue);z-index:0;transition:width .4s ease;}
+.step-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:8px;position:relative;z-index:1;}
+.step-dot{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-size:13px;font-weight:700;background:var(--card);border:1.5px solid var(--border2);color:var(--muted);transition:all .3s;}
+.step-item.done .step-dot{background:var(--green);border-color:var(--green);color:#fff;}
+.step-item.active .step-dot{background:var(--blue-glow);border-color:var(--blue);color:var(--blue);box-shadow:0 0 0 4px var(--blue-dim);}
+.step-lbl{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:var(--muted);text-align:center;white-space:nowrap;transition:color .3s;}
+.step-item.active .step-lbl{color:var(--blue);}
+.step-item.done .step-lbl{color:var(--green);}
+
+/* card */
+.form-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r-xl);overflow:hidden;box-shadow:0 4px 24px #0F172A14,0 1px 4px #0F172A0A;animation:cardIn .3s ease both;}
+@keyframes cardIn{from{opacity:0;transform:translateY(12px);}to{opacity:1;transform:translateY(0);}}
+.card-head{padding:28px 36px 24px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:16px;}
+.head-icon{width:48px;height:48px;border-radius:var(--r-md);display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;}
+.head-title{font-family:'Syne',sans-serif;font-size:20px;font-weight:800;letter-spacing:-.4px;}
+.head-sub{font-size:12px;color:var(--muted);margin-top:3px;font-family:'DM Mono',monospace;}
+.card-body{padding:32px 36px;}
+.card-foot{padding:20px 36px;border-top:1px solid var(--border);display:flex;align-items:center;gap:16px;}
+.foot-mid{flex:1;}
+.prog-track{height:3px;background:var(--border2);border-radius:2px;overflow:hidden;}
+.prog-fill{height:100%;background:var(--blue);border-radius:2px;transition:width .5s ease;}
+.prog-lbl{font-family:'DM Mono',monospace;font-size:9px;color:var(--muted);margin-top:5px;text-align:right;}
+
+/* sections */
+.sec{display:flex;align-items:center;gap:10px;margin:28px 0 16px;}
+.sec:first-child{margin-top:0;}
+.sec-title{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:2.5px;text-transform:uppercase;color:var(--soft);font-weight:500;white-space:nowrap;}
+.sec-line{flex:1;height:1px;background:var(--border);}
+.autofill-badge{display:inline-flex;align-items:center;font-family:'DM Mono',monospace;font-size:8px;letter-spacing:1px;text-transform:uppercase;background:#05966910;border:1px solid #05966930;color:#059669;padding:2px 8px;border-radius:4px;white-space:nowrap;}
+
+/* grid */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:18px;}
+.c2{grid-column:span 2;}
+
+/* fields */
+.field{display:flex;flex-direction:column;gap:7px;}
+.flbl{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);display:flex;align-items:center;gap:4px;}
+.req{color:var(--red);font-size:12px;line-height:1;}
+.field input,.field select{background:var(--card2);border:1px solid var(--border2);border-radius:var(--r-sm);padding:12px 14px;font-size:13.5px;font-family:'Instrument Sans',sans-serif;color:var(--text);outline:none;transition:border-color .15s,box-shadow .15s;width:100%;appearance:none;-webkit-appearance:none;}
+.field input::placeholder{color:var(--muted);font-size:13px;}
+.field input:focus,.field select:focus{border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-dim);}
+.field input.err{border-color:var(--red)!important;}
+/* read-only styling */
+.field input[readonly]{background:#F1F5F9;color:var(--soft);cursor:default;border-color:var(--border);font-family:'DM Mono',monospace;font-size:13px;}
+.field input[readonly]:focus{border-color:var(--border);box-shadow:none;}
+.hint{font-family:'DM Mono',monospace;font-size:9.5px;color:var(--muted);}
+.emsg{font-size:10px;color:var(--red);display:none;}
+.emsg.show{display:block;}
+.sw{position:relative;}.sw::after{content:'▾';position:absolute;right:13px;top:50%;transform:translateY(-50%);color:var(--muted);pointer-events:none;font-size:13px;}.sw select{padding-right:32px;cursor:pointer;}.sw select option{background:var(--card2);}
+
+/* lookup message */
+.lookup-msg{display:none;margin-top:12px;padding:11px 16px;border-radius:var(--r-sm);font-size:11px;font-family:'DM Mono',monospace;align-items:center;gap:10px;}
+.lookup-msg.found{display:flex;background:#05966910;border:1px solid #05966940;color:#065f46;}
+.lookup-msg.notfound{display:flex;background:#DC262610;border:1px solid #DC262630;color:#991b1b;}
+
+/* uploads */
+.ug{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.ug1{display:grid;grid-template-columns:1fr;max-width:380px;}
+.uz{position:relative;border:1.5px dashed var(--border2);border-radius:var(--r-md);background:var(--card2);padding:14px 16px;cursor:pointer;display:flex;align-items:center;gap:12px;transition:all .2s;overflow:hidden;}
+.uz:hover{border-color:var(--blue);background:var(--blue-dim);}
+.uz input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;font-size:0;}
+.uz.done{border-color:var(--green);border-style:solid;background:var(--green-dim);}
+.u-ico{font-size:20px;flex-shrink:0;}
+.u-txt{flex:1;min-width:0;}
+.u-title{font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.uz.done .u-title{color:var(--green);}
+.u-sub{font-size:10px;color:var(--muted);margin-top:2px;}
+.u-badge{font-family:'DM Mono',monospace;font-size:9px;padding:3px 8px;border-radius:5px;flex-shrink:0;border:1px solid var(--border2);color:var(--muted);background:var(--card);white-space:nowrap;}
+.uz.done .u-badge{border-color:var(--green);color:var(--green);background:var(--green-dim);}
+.dgl{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin:20px 0 10px;display:flex;align-items:center;gap:8px;}
+.dgl::after{content:'';flex:1;height:1px;background:var(--border);}
+
+/* co-applicant */
+.co-row{display:flex;align-items:center;justify-content:space-between;padding:16px 18px;border-radius:var(--r-md);border:1.5px solid var(--border2);background:var(--card2);cursor:pointer;transition:all .2s;user-select:none;}
+.co-row:hover,.co-row.on{border-color:var(--blue);}
+.co-row.on{background:var(--blue-dim);}
+.co-left{display:flex;align-items:center;gap:12px;}
+.co-ico{font-size:24px;}
+.co-name{font-family:'Syne',sans-serif;font-size:14px;font-weight:700;}
+.co-row.on .co-name{color:var(--blue);}
+.co-desc{font-size:11px;color:var(--muted);margin-top:2px;}
+.toggle{width:46px;height:26px;border-radius:13px;background:var(--border2);position:relative;transition:background .2s;flex-shrink:0;}
+.toggle::after{content:'';position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .2s;box-shadow:0 1px 4px #0006;}
+.toggle.on{background:var(--blue);}
+.toggle.on::after{transform:translateX(20px);}
+.co-body{max-height:0;overflow:hidden;transition:max-height .4s cubic-bezier(.4,0,.2,1),opacity .3s;opacity:0;}
+.co-body.open{max-height:700px;opacity:1;margin-top:20px;}
+
+/* info box */
+.info-box{margin-top:20px;padding:14px 18px;background:var(--card2);border:1px solid var(--border);border-radius:var(--r-md);display:flex;gap:12px;}
+.ib-ico{font-size:18px;flex-shrink:0;padding-top:1px;}
+.ib-title{font-size:12px;font-weight:600;color:var(--soft);margin-bottom:4px;}
+.ib-text{font-size:11px;color:var(--muted);line-height:1.65;}
+
+/* buttons */
+.btn{padding:12px 26px;border-radius:var(--r-sm);font-size:13px;font-weight:600;font-family:'Syne',sans-serif;cursor:pointer;border:none;display:inline-flex;align-items:center;gap:8px;transition:all .15s;white-space:nowrap;}
+.btn-ghost{background:var(--card2);color:var(--soft);border:1px solid var(--border2);}
+.btn-ghost:hover{color:var(--text);border-color:var(--soft);}
+.btn-primary{background:var(--blue);color:#fff;}
+.btn-primary:hover{opacity:.88;transform:translateY(-1px);}
+.btn-submit{background:linear-gradient(135deg,var(--green),#047857);color:#fff;box-shadow:0 4px 20px #05966930;}
+.btn-submit:hover{opacity:.9;transform:translateY(-1px);}
+
+/* review */
+.rv{background:var(--card2);border:1px solid var(--border);border-radius:var(--r-md);padding:20px 22px;margin-bottom:14px;}
+.rv-title{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--soft);margin-bottom:14px;display:flex;align-items:center;gap:8px;}
+.rv-title span{font-size:15px;}
+.rv-from{font-size:8px;background:#05966910;border:1px solid #05966930;color:#059669;padding:2px 7px;border-radius:4px;font-family:'DM Mono',monospace;letter-spacing:0px;}
+.rv-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.rv-field{display:flex;flex-direction:column;gap:2px;}
+.rv-key{font-size:10px;color:var(--muted);}
+.rv-val{font-size:13px;font-weight:600;}
+.rv-mono{font-family:'DM Mono',monospace;font-size:11px;color:var(--teal);}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;}
+.chip{font-size:10px;padding:4px 10px;border-radius:5px;font-family:'DM Mono',monospace;font-weight:500;}
+.chip.ok{background:var(--green-dim);border:1px solid #05966955;color:var(--green);}
+.chip.miss{background:var(--card);border:1px solid var(--border2);color:var(--muted);}
+.consent{margin-top:14px;padding:14px 16px;background:var(--card2);border:1px solid var(--border);border-radius:var(--r-sm);font-size:11px;color:var(--muted);line-height:1.7;}
+
+/* success */
+.success{display:none;text-align:center;padding:80px 32px;background:var(--card);border:1px solid var(--border);border-radius:var(--r-xl);animation:cardIn .4s ease both;}
+.s-ring{width:90px;height:90px;border-radius:50%;background:var(--green-dim);border:2px solid var(--green);display:flex;align-items:center;justify-content:center;font-size:38px;margin:0 auto 28px;box-shadow:0 0 32px #05966925;}
+.s-title{font-family:'Syne',sans-serif;font-size:30px;font-weight:800;letter-spacing:-1px;margin-bottom:12px;}
+.s-sub{font-size:14px;color:var(--muted);max-width:420px;margin:0 auto 24px;line-height:1.6;}
+.s-id-lbl{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:10px;}
+.s-id{display:inline-block;font-family:'DM Mono',monospace;font-size:22px;font-weight:700;padding:16px 36px;border-radius:var(--r-md);background:var(--green-dim);border:1.5px solid #05966955;color:var(--green);letter-spacing:3px;margin-bottom:8px;}
+.s-note{font-size:11px;color:var(--muted);margin-bottom:32px;}
+.s-steps{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;}
+.s-step{font-size:11px;padding:8px 14px;border-radius:var(--r-sm);background:var(--card2);border:1px solid var(--border2);color:var(--soft);display:flex;align-items:center;gap:6px;}
+
+@media(max-width:600px){
+  .card-head,.card-body,.card-foot{padding:20px;}
+  .g2,.ug{grid-template-columns:1fr;}
+  .c2{grid-column:span 1;}
+  .rv-grid{grid-template-columns:1fr;}
+  .step-lbl{display:none;}
+}
+</style>
+</head>
+<body>
+<div class="page">
+
+<div class="brand-bar">
+  <div class="brand">Loan <em>Application</em> Portal</div>
+</div>
+
+<div class="step-rail" id="stepRail">
+  <div class="rail-fill" id="railFill" style="width:0%;"></div>
+  <div class="step-item active"><div class="step-dot" id="sd1">1</div><div class="step-lbl">Applicant</div></div>
+  <div class="step-item">       <div class="step-dot" id="sd2">2</div><div class="step-lbl">Income Docs</div></div>
+  <div class="step-item">       <div class="step-dot" id="sd3">3</div><div class="step-lbl">Co-Applicant</div></div>
+  <div class="step-item">       <div class="step-dot" id="sd4">4</div><div class="step-lbl">Review</div></div>
+</div>
+
+<!-- ── STEP 1 ── -->
+<div class="form-card" id="p1">
+  <div class="card-body">
+
+    <div class="sec"><span style="font-size:14px;color:var(--blue);">✦</span><span class="sec-title">Personal Information</span><div class="sec-line"></div></div>
+    <div class="g2">
+      <div class="field c2">
+        <div class="flbl">Full Name <span class="req">*</span></div>
+        <input id="f_name" type="text" placeholder="As per Aadhaar card"/>
+        <div class="emsg" id="e_name">Please enter your full name</div>
+      </div>
+      <div class="field">
+        <div class="flbl">Mobile Number <span class="req">*</span></div>
+        <input id="f_mobile" type="tel" placeholder="10-digit mobile" maxlength="10" inputmode="numeric"/>
+        <div class="emsg" id="e_mobile">Enter a valid 10-digit mobile number</div>
+      </div>
+      <div class="field">
+        <div class="flbl">Email ID <span class="req">*</span></div>
+        <input id="f_email" type="email" placeholder="you@example.com"/>
+        <div class="emsg" id="e_email">Enter a valid email address</div>
+      </div>
+    </div>
+    <div class="lookup-msg" id="lookupMsg">
+      <span id="lookupIcon"></span><span id="lookupText"></span>
+    </div>
+
+    <div class="sec" style="margin-top:28px;"><span style="font-size:14px;color:var(--blue);">✦</span><span class="sec-title">KYC Documents</span><div class="sec-line"></div></div>
+    <div class="g2">
+      <div class="field">
+        <div class="flbl">Aadhaar Number <span class="req">*</span></div>
+        <input id="f_aadhaar" type="text" placeholder="12-digit Aadhaar" maxlength="12" inputmode="numeric"/>
+        
+        <div class="emsg" id="e_aadhaar">Enter valid 12-digit Aadhaar</div>
+      </div>
+      <div class="field">
+        <div class="flbl">PAN Number <span class="req">*</span></div>
+        <input id="f_pan" type="text" placeholder="ABCDE1234F" maxlength="10"/>
+        
+        <div class="emsg" id="e_pan">Enter valid PAN (e.g. ABCDE1234F)</div>
+      </div>
+    </div>
+    <div class="ug" style="margin-top:12px;">
+      <div class="uz" id="uz_aadhaar">
+        <input type="file" accept=".pdf,.jpg,.jpeg,.png" onchange="fileSet(this,'uz_aadhaar','ub_aadhaar')"/>
+        <div class="u-ico">🪪</div><div class="u-txt"><div class="u-title">Upload Aadhaar Card</div><div class="u-sub">PDF · JPG · PNG · max 5 MB</div></div>
+        <div class="u-badge" id="ub_aadhaar">Upload</div>
+      </div>
+      <div class="uz" id="uz_pan">
+        <input type="file" accept=".pdf,.jpg,.jpeg,.png" onchange="fileSet(this,'uz_pan','ub_pan')"/>
+        <div class="u-ico">💳</div><div class="u-txt"><div class="u-title">Upload PAN Card</div><div class="u-sub">PDF · JPG · PNG · max 5 MB</div></div>
+        <div class="u-badge" id="ub_pan">Upload</div>
+      </div>
+    </div>
+
+    <div class="sec" style="margin-top:28px;"><span style="font-size:14px;color:var(--blue);">✦</span><span class="sec-title">Passport Size Photo</span><div class="sec-line"></div></div>
+    <div class="ug1">
+      <div class="uz" id="uz_photo">
+        <input type="file" accept=".jpg,.jpeg,.png" onchange="fileSet(this,'uz_photo','ub_photo')"/>
+        <div class="u-ico">📸</div><div class="u-txt"><div class="u-title">Passport Size Photo</div><div class="u-sub">Clear face · white background · JPG/PNG · max 2 MB</div></div>
+        <div class="u-badge" id="ub_photo">Upload</div>
+      </div>
+    </div>
+
+    <!-- LOAN DETAILS — Read Only, auto-filled from Excel on email match -->
+    <div class="sec" style="margin-top:28px;">
+      <span style="font-size:14px;color:var(--blue);">✦</span>
+      <span class="sec-title">Loan Details</span>
+      <span class="autofill-badge" style="margin-left:6px;">⚡ Auto-filled from records</span>
+      <div class="sec-line"></div>
+    </div>
+    <div class="g2">
+      <div class="field">
+        <div class="flbl">Loan Type</div>
+        <input id="f_loan_type" type="text" value="—" readonly/>
+      </div>
+      <div class="field">
+        <div class="flbl">Loan Amount (₹)</div>
+        <input id="f_loan_amount" type="text" value="—" readonly/>
+      </div>
+      <div class="field">
+        <div class="flbl">Tenure (months)</div>
+        <input id="f_tenure" type="text" value="—" readonly/>
+      </div>
+      <div class="field">
+        <div class="flbl">Employment Type</div>
+        <input id="f_emp_type" type="text" value="—" readonly/>
+      </div>
+    </div>
+
+  </div>
+  <div class="card-foot">
+    <div></div>
+    <div class="foot-mid"><div class="prog-track"><div class="prog-fill" style="width:25%;"></div></div><div class="prog-lbl">Step 1 of 4</div></div>
+    <button class="btn btn-primary" onclick="goNext(2)">Income Documents →</button>
+  </div>
+</div>
+
+<!-- ── STEP 2 ── -->
+<div class="form-card" id="p2" style="display:none;">
+  <div class="card-head">
+    <div class="head-icon" style="background:#10B98115;" id="p2ico">📄</div>
+    <div><div class="head-title" id="p2title">Income Documents</div><div class="head-sub" id="p2sub">upload all required income proof documents</div></div>
+  </div>
+  <div class="card-body" id="p2body"></div>
+  <div class="card-foot">
+    <button class="btn btn-ghost" onclick="show(1)">← Back</button>
+    <div class="foot-mid"><div class="prog-track"><div class="prog-fill" style="width:50%;"></div></div><div class="prog-lbl">Step 2 of 4</div></div>
+    <button class="btn btn-primary" onclick="goNext(3)">Co-Applicant →</button>
+  </div>
+</div>
+
+<!-- ── STEP 3 ── -->
+<div class="form-card" id="p3" style="display:none;">
+  <div class="card-head">
+    <div class="head-icon" style="background:#7C3AED15;">👥</div>
+    <div><div class="head-title">Co-Applicant Details</div><div class="head-sub">optional · increases joint loan eligibility</div></div>
+  </div>
+  <div class="card-body">
+    <div class="co-row" id="coRow" onclick="toggleCo()">
+      <div class="co-left">
+        <div class="co-ico">👥</div>
+        <div><div class="co-name">Add a Co-Applicant</div><div class="co-desc">Spouse, parent, adult child or business partner</div></div>
+      </div>
+      <div class="toggle" id="coToggle"></div>
+    </div>
+    <div class="co-body" id="coBody">
+      <div class="sec" style="margin-top:0;"><span style="font-size:14px;color:var(--blue);">✦</span><span class="sec-title">Co-Applicant Information</span><div class="sec-line"></div></div>
+      <div class="g2">
+        <div class="field c2"><div class="flbl">Full Name <span class="req">*</span></div><input id="co_name" type="text" placeholder="Co-applicant's full name"/></div>
+        <div class="field"><div class="flbl">Mobile Number <span class="req">*</span></div><input id="co_mobile" type="tel" placeholder="10-digit mobile" maxlength="10"/></div>
+        <div class="field"><div class="flbl">Email ID</div><input id="co_email" type="email" placeholder="co@example.com"/></div>
+        <div class="field">
+          <div class="flbl">Relationship <span class="req">*</span></div>
+          <div class="sw"><select id="co_rel"><option value="">Select…</option><option>Spouse</option><option>Parent</option><option>Adult Child</option><option>Sibling</option><option>Business Partner</option></select></div>
+        </div>
+      </div>
+      <div class="sec" style="margin-top:24px;"><span style="font-size:14px;color:var(--blue);">✦</span><span class="sec-title">Co-Applicant KYC</span><div class="sec-line"></div></div>
+      <div class="g2">
+        <div class="field"><div class="flbl">Aadhaar Number</div><input id="co_aadhaar" type="text" placeholder="12-digit Aadhaar" maxlength="12"/><div class="hint">Last 4 digits only are stored</div></div>
+        <div class="field"><div class="flbl">PAN Number</div><input id="co_pan" type="text" placeholder="ABCDE1234F" maxlength="10"/></div>
+      </div>
+      <div class="ug" style="margin-top:12px;">
+        <div class="uz" id="uz_co_aadhaar">
+          <input type="file" accept=".pdf,.jpg,.jpeg,.png" onchange="fileSet(this,'uz_co_aadhaar','ub_co_aadhaar')"/>
+          <div class="u-ico">🪪</div><div class="u-txt"><div class="u-title">Co-Applicant Aadhaar</div><div class="u-sub">PDF · JPG · PNG</div></div>
+          <div class="u-badge" id="ub_co_aadhaar">Upload</div>
+        </div>
+        <div class="uz" id="uz_co_pan">
+          <input type="file" accept=".pdf,.jpg,.jpeg,.png" onchange="fileSet(this,'uz_co_pan','ub_co_pan')"/>
+          <div class="u-ico">💳</div><div class="u-txt"><div class="u-title">Co-Applicant PAN Card</div><div class="u-sub">PDF · JPG · PNG</div></div>
+          <div class="u-badge" id="ub_co_pan">Upload</div>
+        </div>
+      </div>
+    </div>
+    <div class="info-box">
+      <div class="ib-ico">💡</div>
+      <div><div class="ib-title">Why add a co-applicant?</div><div class="ib-text">Adding a co-applicant combines incomes for eligibility. A ₹40k/month income may qualify for ₹24L — adding a spouse earning ₹35k/month raises that to ₹45L+. Banks view joint applications as lower risk, often offering better interest rates.</div></div>
+    </div>
+  </div>
+  <div class="card-foot">
+    <button class="btn btn-ghost" onclick="show(2)">← Back</button>
+    <div class="foot-mid"><div class="prog-track"><div class="prog-fill" style="width:75%;"></div></div><div class="prog-lbl">Step 3 of 4</div></div>
+    <button class="btn btn-primary" onclick="goNext(4)">Review Application →</button>
+  </div>
+</div>
+
+<!-- ── STEP 4 ── -->
+<div class="form-card" id="p4" style="display:none;">
+  <div class="card-head">
+    <div class="head-icon" style="background:#F59E0B15;">🔍</div>
+    <div><div class="head-title">Review & Submit</div><div class="head-sub">verify all details before submitting</div></div>
+  </div>
+  <div class="card-body" id="rvBody"></div>
+  <div class="card-foot">
+    <button class="btn btn-ghost" onclick="show(3)">← Back</button>
+    <div class="foot-mid"><div class="prog-track"><div class="prog-fill" style="width:100%;background:var(--green);"></div></div><div class="prog-lbl">Final step</div></div>
+    <button class="btn btn-submit" onclick="submitApp()">✓ Submit Application</button>
+  </div>
+</div>
+
+<!-- SUCCESS -->
+<div class="success" id="successScreen">
+  <div class="s-ring">✓</div>
+  <div class="s-title">Application Submitted!</div>
+  <div class="s-sub">Your loan application has been received. Our pre-sales team will review your documents and contact you within 24–48 hours.</div>
+  <div class="s-id-lbl">Your Loan ID</div>
+  <div class="s-id" id="sId">—</div>
+  <div class="s-note">Save this ID — you'll need it for all follow-ups</div>
+  <div class="s-steps">
+    <div class="s-step">📋 Under review</div>
+    <div class="s-step">📞 Team calls within 24h</div>
+    <div class="s-step">📄 Documents verified</div>
+    <div class="s-step">🏦 Bank matching starts</div>
+  </div>
+</div>
+
+</div>
+<script>
+/* ── APPROVED RECORDS from Excel (decision = Approved, tenure converted yrs→months) ── */
+const APPROVED=[{"loan_id":"LP-PL-17BDC6","email":"shivaniveeru573@gmail.com","loan_type":"Personal","loan_amount":1500000,"tenure_years":6,"tenure_months":72,"employment_type":"Salaried"},{"loan_id":"LP-PL-F9E4BE","email":"shivaniveeru573@gmail.com","loan_type":"Personal","loan_amount":1500000,"tenure_years":6,"tenure_months":72,"employment_type":"Salaried"},{"loan_id":"LP-HL-CCD46A","email":"shivaniveeru573@gmail.com","loan_type":"Home","loan_amount":15000000,"tenure_years":20,"tenure_months":240,"employment_type":"Salaried"},{"loan_id":"LP-HL-38D104","email":"shivaniveeru573@gmail.com","loan_type":"Home","loan_amount":15000000,"tenure_years":14,"tenure_months":168,"employment_type":"Salaried"},{"loan_id":"LP-HL-C0D0EC","email":"shivaniveeru573@gmail.com","loan_type":"Home","loan_amount":15000000,"tenure_years":10,"tenure_months":120,"employment_type":"Salaried"},{"loan_id":"LP-HL-1ABEFE","email":"shivaniveeru573@gmail.com","loan_type":"Home","loan_amount":15000000,"tenure_years":7,"tenure_months":84,"employment_type":"Salaried"},{"loan_id":"LP-HL-94DFDA","email":"shivaniveeru573@gmail.com","loan_type":"Home","loan_amount":15000000,"tenure_years":19,"tenure_months":228,"employment_type":"Salaried"},{"loan_id":"LP-HL-268B73","email":"shivaniveeru573@gmail.com","loan_type":"Home","loan_amount":7500000,"tenure_years":20,"tenure_months":240,"employment_type":"Salaried"},{"loan_id":"LP-PL-245533","email":"shivaniveeru573@gmail.com","loan_type":"Personal","loan_amount":130000,"tenure_years":7,"tenure_months":84,"employment_type":"Salaried"},{"loan_id":"LP-PL-8D859D","email":"shivaniveeru573@gmail.com","loan_type":"Personal","loan_amount":130000,"tenure_years":5,"tenure_months":60,"employment_type":"Salaried"},{"loan_id":"LP-PL-185662","email":"shivaniveeru573@gmail.com","loan_type":"Personal","loan_amount":130000,"tenure_years":2,"tenure_months":24,"employment_type":"Salaried"},{"loan_id":"LP-PL-D5E47F","email":"shivaniveeru573@gmail.com","loan_type":"Personal","loan_amount":130000,"tenure_years":1,"tenure_months":12,"employment_type":"Salaried"},{"loan_id":"LP-PL-FA2D16","email":"shivaniveeru573@gmail.com","loan_type":"Personal","loan_amount":160000,"tenure_years":3,"tenure_months":36,"employment_type":"Salaried"},{"loan_id":"LP-PL-E91FEA","email":"shivaniveeru573@gmail.com","loan_type":"Personal","loan_amount":160000,"tenure_years":1,"tenure_months":12,"employment_type":"Salaried"},{"loan_id":"LP-PL-195FC6","email":"shivaniveeru573@gmail.com","loan_type":"Personal","loan_amount":200000,"tenure_years":1,"tenure_months":12,"employment_type":"Salaried"},{"loan_id":"LP-PL-5A5A2C","email":"shivaniveeru573@gmail.com","loan_type":"Personal","loan_amount":250000,"tenure_years":1,"tenure_months":12,"employment_type":"Salaried"},{"loan_id":"LP-PL-EE7990","email":"shivaniveeru573@gmail.com","loan_type":"Personal","loan_amount":1500000,"tenure_years":4,"tenure_months":48,"employment_type":"Salaried"},{"loan_id":"LP-PL-8E53CD","email":"shivaniveeru573@gmail.com","loan_type":"Personal","loan_amount":1200000,"tenure_years":5,"tenure_months":60,"employment_type":"Salaried"},{"loan_id":"LP-HL-CFFADE","email":"shivaniveeru573@gmail.com","loan_type":"Home","loan_amount":8000000,"tenure_years":20,"tenure_months":240,"employment_type":"Salaried"},{"loan_id":"LP-HL-B470BD","email":"shivaniveeru573@gmail.com","loan_type":"Home","loan_amount":7000000,"tenure_years":15,"tenure_months":180,"employment_type":"Self-employed"},{"loan_id":"LP-PL-9293E0","email":"shivaniveeru573@gmail.com","loan_type":"Personal","loan_amount":100000,"tenure_years":7,"tenure_months":84,"employment_type":"Salaried"},{"loan_id":"LP-PL-8984B5","email":"shivaniveeru573@gmail.com","loan_type":"Personal","loan_amount":100000,"tenure_years":7,"tenure_months":84,"employment_type":"Salaried"},{"loan_id":"LP-PL-AF6583","email":"shivaniveeru573@gmail.com","loan_type":"Personal","loan_amount":100000,"tenure_years":7,"tenure_months":84,"employment_type":"Salaried"},{"loan_id":"LP-PL-1F043C","email":"shivaniveeru573@gmail.com","loan_type":"Personal","loan_amount":200000,"tenure_years":7,"tenure_months":84,"employment_type":"Salaried"},{"loan_id":"LP-PL-B8F5B5","email":"shivaniveeru573@gmail.com","loan_type":"Personal","loan_amount":200000,"tenure_years":6,"tenure_months":72,"employment_type":"Salaried"},{"loan_id":"LP-PL-560B61","email":"shivaniveeru573@gmail.com","loan_type":"Personal","loan_amount":200000,"tenure_years":2,"tenure_months":24,"employment_type":"Salaried"},{"loan_id":"LP-PL-46FDC7","email":"shivaniveeru573@gmail.com","loan_type":"Personal","loan_amount":2500000,"tenure_years":7,"tenure_months":84,"employment_type":"Salaried"},{"loan_id":"LP-HL-DDF13F","email":"shivaniveeru573@gmail.com","loan_type":"Home","loan_amount":7500000,"tenure_years":20,"tenure_months":240,"employment_type":"Salaried"},{"loan_id":"LP-PL-EBACA2","email":"shivaniveeru573@gmail.com","loan_type":"Personal","loan_amount":2300000,"tenure_years":7,"tenure_months":84,"employment_type":"Salaried"},{"loan_id":"LP-PL-A97DEB","email":"shivaniveeru573@gmail.com","loan_type":"Personal","loan_amount":500000,"tenure_years":6,"tenure_months":72,"employment_type":"Salaried"},{"loan_id":"LP-HL-90F110","email":"shivaniveeru573@gmail.com","loan_type":"Home","loan_amount":8300000,"tenure_years":20,"tenure_months":240,"employment_type":"Salaried"},{"loan_id":"LP-HL-B258D5","email":"test@gmai.com","loan_type":"Home","loan_amount":8500000,"tenure_years":20,"tenure_months":240,"employment_type":"Salaried"},{"loan_id":"LP-HL-8350B5","email":"","loan_type":"Home","loan_amount":500000,"tenure_years":3,"tenure_months":36,"employment_type":"Salaried"}];
+
+let empType='salaried', coOn=false, matchedLoanId=null;
+const F={};
+
+/* Email lookup: finds latest approved record matching email */
+function lookupByEmail(email){
+  if(!email) return null;
+  const m=APPROVED.filter(r=>r.email&&r.email.toLowerCase()===email.toLowerCase());
+  return m.length ? m[m.length-1] : null;
+}
+
+/* Fill read-only loan detail fields from matched record */
+function fillLoanDetails(rec){
+  const msg=document.getElementById('lookupMsg');
+  const icon=document.getElementById('lookupIcon');
+  const txt=document.getElementById('lookupText');
+  if(!rec){
+    ['f_loan_type','f_loan_amount','f_tenure','f_emp_type'].forEach(id=>{document.getElementById(id).value='—';});
+    matchedLoanId=null;
+    msg.className='lookup-msg notfound';
+    icon.textContent='⚠️';
+    txt.textContent='No approved record found for this email. Loan details cannot be auto-filled.';
+    return;
+  }
+  document.getElementById('f_loan_type').value  =rec.loan_type+' Loan';
+  document.getElementById('f_loan_amount').value='₹'+rec.loan_amount.toLocaleString('en-IN');
+  document.getElementById('f_tenure').value     =rec.tenure_months+' months ('+rec.tenure_years+' yr'+(rec.tenure_years>1?'s':'')+')';
+  document.getElementById('f_emp_type').value   =rec.employment_type;
+  empType=rec.employment_type.toLowerCase().includes('self')?'business':'salaried';
+  matchedLoanId=rec.loan_id;
+  msg.className='lookup-msg found';
+  icon.textContent='✅';
+  txt.innerHTML='Approved record found &mdash; Loan ID: <strong style="letter-spacing:1px;">'+rec.loan_id+'</strong>';
+}
+
+function fileSet(inp,zId,bId){
+  const f=inp.files[0]; if(!f) return;
+  F[zId]=f.name;
+  const z=document.getElementById(zId),b=document.getElementById(bId);
+  z.classList.add('done');
+  b.textContent='✓ '+(f.name.length>16?f.name.slice(0,14)+'…':f.name);
+  z.querySelector('.u-title').textContent=f.name.length>24?f.name.slice(0,22)+'…':f.name;
+}
+
+function toggleCo(){
+  coOn=!coOn;
+  document.getElementById('coRow').classList.toggle('on',coOn);
+  document.getElementById('coToggle').classList.toggle('on',coOn);
+  document.getElementById('coBody').classList.toggle('open',coOn);
+}
+
+function buildIncome(){
+  const sal=empType==='salaried';
+  document.getElementById('p2title').textContent=sal?'Income Documents — Salaried':'Income Documents — Business Professional';
+  document.getElementById('p2sub').textContent=sal?'payslips · bank statement · form 16':'itr · msme · labour license · gst · gstr';
+  document.getElementById('p2ico').textContent=sal?'📄':'🏦';
+  if(sal){
+    document.getElementById('p2body').innerHTML=`
+      <div class="dgl">💰 Latest 6 Months Payslips</div>
+      <div class="ug">${['Month 1 (Latest)','Month 2','Month 3','Month 4','Month 5','Month 6'].map((m,i)=>`
+        <div class="uz" id="uz_p${i}"><input type="file" accept=".pdf,.jpg,.jpeg,.png" onchange="fileSet(this,'uz_p${i}','ub_p${i}')"/>
+        <div class="u-ico">📑</div><div class="u-txt"><div class="u-title">Payslip — ${m}</div><div class="u-sub">PDF or image</div></div>
+        <div class="u-badge" id="ub_p${i}">Upload</div></div>`).join('')}</div>
+      <div class="dgl">🏦 Salary Account Bank Statement — Latest 1 Year</div>
+      <div class="ug1"><div class="uz" id="uz_stmt"><input type="file" accept=".pdf" onchange="fileSet(this,'uz_stmt','ub_stmt')"/>
+        <div class="u-ico">🏦</div><div class="u-txt"><div class="u-title">Bank Statement — Last 12 Months</div><div class="u-sub">PDF only · password-protected accepted</div></div>
+        <div class="u-badge" id="ub_stmt">Upload</div></div></div>
+      <div class="dgl">📋 Latest Form 16</div>
+      <div class="ug1"><div class="uz" id="uz_f16"><input type="file" accept=".pdf,.jpg,.jpeg,.png" onchange="fileSet(this,'uz_f16','ub_f16')"/>
+        <div class="u-ico">📋</div><div class="u-txt"><div class="u-title">Form 16 — Issued by Employer</div><div class="u-sub">Current financial year</div></div>
+        <div class="u-badge" id="ub_f16">Upload</div></div></div>`;
+  } else {
+    document.getElementById('p2body').innerHTML=`
+      <div class="dgl">📊 Latest 2 Years Computational ITR</div>
+      <div class="ug">${['FY 2023–24 (Latest)','FY 2022–23'].map((yr,i)=>`
+        <div class="uz" id="uz_itr${i}"><input type="file" accept=".pdf" onchange="fileSet(this,'uz_itr${i}','ub_itr${i}')"/>
+        <div class="u-ico">📊</div><div class="u-txt"><div class="u-title">Computational ITR — ${yr}</div><div class="u-sub">PDF · computation of income</div></div>
+        <div class="u-badge" id="ub_itr${i}">Upload</div></div>`).join('')}</div>
+      <div class="dgl">🏭 Business Registration</div>
+      <div class="ug">
+        <div class="uz" id="uz_msme"><input type="file" accept=".pdf,.jpg,.jpeg,.png" onchange="fileSet(this,'uz_msme','ub_msme')"/>
+          <div class="u-ico">🏭</div><div class="u-txt"><div class="u-title">MSME Certificate</div><div class="u-sub">Udyam registration</div></div><div class="u-badge" id="ub_msme">Upload</div></div>
+        <div class="uz" id="uz_labour"><input type="file" accept=".pdf,.jpg,.jpeg,.png" onchange="fileSet(this,'uz_labour','ub_labour')"/>
+          <div class="u-ico">👷</div><div class="u-txt"><div class="u-title">Labour License</div><div class="u-sub">If applicable</div></div><div class="u-badge" id="ub_labour">Upload</div></div>
+      </div>
+      <div class="dgl">🧾 GST Documents</div>
+      <div class="ug">
+        <div class="uz" id="uz_gstc"><input type="file" accept=".pdf,.jpg,.jpeg,.png" onchange="fileSet(this,'uz_gstc','ub_gstc')"/>
+          <div class="u-ico">🧾</div><div class="u-txt"><div class="u-title">GST Certificate</div><div class="u-sub">GST registration document</div></div><div class="u-badge" id="ub_gstc">Upload</div></div>
+        <div class="uz" id="uz_gstr"><input type="file" accept=".pdf" onchange="fileSet(this,'uz_gstr','ub_gstr')"/>
+          <div class="u-ico">📂</div><div class="u-txt"><div class="u-title">GSTR Filing — Latest 1 Year</div><div class="u-sub">GSTR-1 / GSTR-3B statements</div></div><div class="u-badge" id="ub_gstr">Upload</div></div>
+      </div>`;
+  }
+}
+
+function buildReview(){
+  const g=id=>document.getElementById(id)?.value||'';
+  const sal=empType==='salaried';
+  const name=g('f_name')||'—', mob=g('f_mobile')||'—', eml=g('f_email')||'—';
+  const aadh=g('f_aadhaar'), pan=g('f_pan');
+  const mA=aadh.length===12?'XXXX XXXX '+aadh.slice(-4):aadh||'—';
+  const mP=pan.length===10?pan.slice(0,2)+'*****'+pan.slice(-1):pan||'—';
+  const lType=g('f_loan_type')||'—', lAmt=g('f_loan_amount')||'—';
+  const lTen=g('f_tenure')||'—', lEmp=g('f_emp_type')||'—';
+  const salDocs=sal?[
+    ...Array(6).fill(0).map((_,i)=>({id:`uz_p${i}`,l:`Payslip M${i+1}`})),
+    {id:'uz_stmt',l:'Bank Statement'},{id:'uz_f16',l:'Form 16'}
+  ]:[{id:'uz_itr0',l:'ITR 2023-24'},{id:'uz_itr1',l:'ITR 2022-23'},
+     {id:'uz_msme',l:'MSME'},{id:'uz_labour',l:'Labour License'},
+     {id:'uz_gstc',l:'GST Cert'},{id:'uz_gstr',l:'GSTR Filing'}];
+  const chips=arr=>arr.map(d=>`<span class="chip ${F[d.id]?'ok':'miss'}">${F[d.id]?'✓ ':''}${d.l}</span>`).join('');
+  let coHtml='';
+  if(coOn){
+    const cn=g('co_name')||'—',cm=g('co_mobile')||'—',ce=g('co_email')||'—',cr=g('co_rel')||'—';
+    const ca=g('co_aadhaar'),cp=g('co_pan');
+    const mCA=ca.length===12?'XXXX XXXX '+ca.slice(-4):ca||'—';
+    const mCP=cp.length===10?cp.slice(0,2)+'*****'+cp.slice(-1):cp||'—';
+    coHtml=`<div class="rv" style="border-color:#7C3AED33;"><div class="rv-title"><span>👥</span> Co-Applicant</div>
+      <div class="rv-grid">
+        <div class="rv-field"><div class="rv-key">Name</div><div class="rv-val">${cn}</div></div>
+        <div class="rv-field"><div class="rv-key">Mobile</div><div class="rv-val">${cm}</div></div>
+        <div class="rv-field"><div class="rv-key">Email</div><div class="rv-val">${ce}</div></div>
+        <div class="rv-field"><div class="rv-key">Relationship</div><div class="rv-val">${cr}</div></div>
+        <div class="rv-field"><div class="rv-key">Aadhaar</div><div class="rv-val rv-mono">${mCA}</div></div>
+        <div class="rv-field"><div class="rv-key">PAN</div><div class="rv-val rv-mono">${mCP}</div></div>
+      </div><div class="chips">${chips([{id:'uz_co_aadhaar',l:'Aadhaar'},{id:'uz_co_pan',l:'PAN'}])}</div></div>`;
+  } else {
+    coHtml=`<div class="rv"><div class="rv-title"><span>👥</span> Co-Applicant</div><div style="font-size:12px;color:var(--muted);">No co-applicant added</div></div>`;
+  }
+  document.getElementById('rvBody').innerHTML=`
+    <div class="rv" style="border-color:#2563EB33;"><div class="rv-title"><span>👤</span> Main Applicant</div>
+      <div class="rv-grid">
+        <div class="rv-field"><div class="rv-key">Full Name</div><div class="rv-val">${name}</div></div>
+        <div class="rv-field"><div class="rv-key">Mobile</div><div class="rv-val">${mob}</div></div>
+        <div class="rv-field"><div class="rv-key">Email</div><div class="rv-val">${eml}</div></div>
+        <div class="rv-field"><div class="rv-key">Aadhaar</div><div class="rv-val rv-mono">${mA}</div></div>
+        <div class="rv-field"><div class="rv-key">PAN</div><div class="rv-val rv-mono">${mP}</div></div>
+      </div></div>
+    <div class="rv" style="border-color:#D9770633;"><div class="rv-title"><span>💰</span> Loan Details <span class="rv-from">from records</span></div>
+      <div class="rv-grid">
+        <div class="rv-field"><div class="rv-key">Loan Type</div><div class="rv-val">${lType}</div></div>
+        <div class="rv-field"><div class="rv-key">Loan Amount</div><div class="rv-val" style="color:var(--amber);font-size:15px;">${lAmt}</div></div>
+        <div class="rv-field"><div class="rv-key">Tenure</div><div class="rv-val">${lTen}</div></div>
+        <div class="rv-field"><div class="rv-key">Employment Type</div><div class="rv-val">${lEmp}</div></div>
+      </div></div>
+    <div class="rv" style="border-color:#05966933;"><div class="rv-title"><span>🪪</span> KYC & Photo</div>
+      <div class="chips">${chips([{id:'uz_aadhaar',l:'Aadhaar'},{id:'uz_pan',l:'PAN Card'},{id:'uz_photo',l:'Passport Photo'}])}</div></div>
+    <div class="rv" style="border-color:#05966933;"><div class="rv-title"><span>📄</span> Income Documents — ${sal?'Salaried':'Business Professional'}</div>
+      <div class="chips">${chips(salDocs)}</div></div>
+    ${coHtml}
+    <div class="consent">By submitting this application I confirm all information provided is accurate and complete. I authorise CMR Platform to verify my documents and share my details with partner banks for loan processing under applicable RBI guidelines.</div>`;
+}
+
+function validate1(){
+  let ok=true;
+  [{id:'f_name',e:'e_name',t:v=>v.trim().length>=2},
+   {id:'f_mobile',e:'e_mobile',t:v=>/^[6-9]\d{9}$/.test(v.trim())},
+   {id:'f_email',e:'e_email',t:v=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)},
+   {id:'f_aadhaar',e:'e_aadhaar',t:v=>/^\d{12}$/.test(v.trim())},
+   {id:'f_pan',e:'e_pan',t:v=>/^[A-Z]{5}[0-9]{4}[A-Z]$/.test(v.trim().toUpperCase())}
+  ].forEach(r=>{
+    const el=document.getElementById(r.id),em=document.getElementById(r.e);
+    const p=r.t(el.value);
+    el.classList.toggle('err',!p); em.classList.toggle('show',!p);
+    if(!p) ok=false;
+  });
+  return ok;
+}
+
+function goNext(to){
+  if(to===2&&!validate1()) return;
+  if(to===2) buildIncome();
+  if(to===4) buildReview();
+  show(to);
+}
+
+function show(n){
+  [1,2,3,4].forEach(i=>{const p=document.getElementById('p'+i);if(p)p.style.display=i===n?'block':'none';});
+  document.querySelectorAll('.step-item').forEach((el,idx)=>{
+    const s=idx+1;
+    el.classList.remove('active','done');
+    document.getElementById('sd'+(idx+1)).textContent=s<n?'✓':String(s);
+    if(s<n)el.classList.add('done');
+    if(s===n)el.classList.add('active');
+  });
+  document.getElementById('railFill').style.width=({1:0,2:33,3:66,4:100}[n]||0)+'%';
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function submitApp(){
+  const displayId=matchedLoanId||('LN-'+new Date().getFullYear()+'-'+String(Math.floor(Math.random()*9000)+1000));
+  document.getElementById('sId').textContent=displayId;
+  document.getElementById('p4').style.display='none';
+  document.getElementById('stepRail').style.display='none';
+  document.getElementById('successScreen').style.display='block';
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+document.addEventListener('DOMContentLoaded',()=>{
+  const emailEl=document.getElementById('f_email');
+  if(emailEl){
+    ['blur','change'].forEach(evt=>{
+      emailEl.addEventListener(evt,()=>fillLoanDetails(lookupByEmail(emailEl.value.trim())));
+    });
+  }
+  ['f_pan','co_pan'].forEach(id=>{
+    const el=document.getElementById(id);
+    if(el)el.addEventListener('input',()=>{el.value=el.value.toUpperCase();});
+  });
+});
+</script>
+</body>
+</html>
